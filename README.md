@@ -10,7 +10,9 @@ Site: https://brunoalmeida87.github.io/solar-da-barra/
 | `reservatorios.html` | Aba Água, parte Cisterna e caixas d'água |
 | `predio.html` | Aba Prédio em 3D: página, andares e apartamentos |
 | `predio-3d.js` | Modelo do prédio, texturas e controles do 3D |
-| `predio-sol.js` | Posição do sol e contorno da Pedra da Gávea |
+| `predio-sol.js` | Posição do sol |
+| `predio-relevo.js` | Horizonte e relevo da serra |
+| `predio-vizinhos.js` | Vizinhos, praia, mar e casario |
 | `dados/piscinas.json` | Medidas das piscinas, carregadas na primeira visita de cada aparelho |
 
 ## Onde ficam as medidas
@@ -31,9 +33,15 @@ São suposição: pé-direito de 2,90 m, número de degraus da entrada (7), fach
 
 ## Sol
 
-`predio-sol.js` usa o algoritmo da NOAA (Meeus) para lat. -23,01262, long. -43,30839, no horário de Brasília. Comparado com a biblioteca PyEphem em 288 instantes de 2025 a 2032, o erro máximo foi de 0,02° e o nascer e o pôr diferiram em até 3 segundos. O eixo da Guedes no modelo aponta para 55,5° do norte verdadeiro, tirado das direções das vistas de rua.
+`predio-sol.js` usa o algoritmo da NOAA (Meeus) para lat. -23,01262, long. -43,30839, no horário de Brasília. Comparado com a biblioteca PyEphem em 288 instantes de 2025 a 2032, o erro máximo foi de 0,02° e o nascer e o pôr diferiram em até 3 segundos. O eixo da Guedes no modelo aponta para 57,2° do norte verdadeiro, medido na imagem de satélite.
 
-O contorno da Pedra da Gávea foi medido em duas fotos de rua entre 51° e 67° de azimute. O resto da serra, tampado por prédios, é estimado. A altura dos vizinhos também é estimada. As horas de sol são contadas de 5 em 5 minutos, com céu limpo, e ignoram objetos finos como postes, fios e grades.
+As horas de sol são contadas de 5 em 5 minutos, com céu limpo, e ignoram objetos finos como postes, fios e grades. A altura dos vizinhos é estimada.
+
+## Serra e bairro
+
+`predio-relevo.js` guarda o horizonte e a distância das encostas vistas do prédio, tirados de dados abertos de elevação (Terrain Tiles na AWS, com SRTM/NASA). O contorno da Pedra da Gávea foi refinado com duas fotos da rua, porque o dado aberto arredonda os paredões.
+
+`predio-vizinhos.js` desenha o quarteirão (`criaVizinhos`) com posição e coberturas baseadas na imagem de satélite, e a região até a praia e a serra (`criaRegiao`), com casario genérico. Alturas e fachadas são aproximadas.
 
 ## Passeio a pé
 
