@@ -41,6 +41,9 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px;font-var
 <nav class="abas" aria-label="Seções"><a href="index.html" aria-current="true">Água</a><a href="predio.html">Prédio em 3D</a></nav>
 <nav class="sub" aria-label="Água"><a href="index.html">Piscinas</a><a href="reservatorios.html" aria-current="page">Cisterna e caixas d'água</a></nav>
 <header><h1>Cisterna e caixas d'água</h1><p>Escolha a forma de cada reservatório e digite as medidas internas, em metros (1,80) ou centímetros (180). O desenho só fica na proporção certa depois de medido.</p></header>
+<style>@media(min-width:900px),(orientation:landscape) and (max-height:520px){body{height:100svh;display:flex;flex-direction:column;overflow:hidden}body>*{flex:none;width:100%}main{flex:1!important;min-height:0;grid-template-columns:minmax(0,1fr) clamp(300px,32vw,440px)!important;grid-template-rows:minmax(0,1fr)}#stage{position:relative!important;height:100%!important;min-height:0!important}#panel{overflow-y:auto;overscroll-behavior:contain}header{padding-block:10px}}
+@media(orientation:landscape) and (max-height:520px){header{display:none}.abas{padding-top:2px}.abas a{padding:6px 12px;font-size:15px}.sub{padding:4px 16px}.sub a{padding:3px 12px}}
+</style>
 <main>
 <div id="stage"><p id="msg">Carregando o 3D…</p><div id="tags"></div><div class="bar" id="chips"></div>
 <div class="bar" id="views"><div class="seg" role="group" aria-label="Vista"><button data-v="iso" aria-pressed="true">3D</button><button data-v="top" aria-pressed="false">De cima</button><button data-v="side" aria-pressed="false">De lado</button></div></div></div>

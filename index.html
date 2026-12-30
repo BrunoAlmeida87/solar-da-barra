@@ -39,6 +39,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 440px}#stage{height:100svh}}
 </style>
 <header><h1>Volume das piscinas</h1><p>Os números que já aparecem são estimativas tiradas das fotos, só para dar forma ao desenho. Troque cada letra pela medida real. Medida confirmada fica verde. Pode digitar em metros (5,20) ou centímetros (520).</p></header>
+<style>@media(min-width:900px),(orientation:landscape) and (max-height:520px){body{height:100svh;display:flex;flex-direction:column;overflow:hidden}body>*{flex:none;width:100%}main{flex:1!important;min-height:0;grid-template-columns:minmax(0,1fr) clamp(300px,32vw,440px)!important;grid-template-rows:minmax(0,1fr)}#stage{position:relative!important;height:100%!important;min-height:0!important}#panel{overflow-y:auto;overscroll-behavior:contain}header{padding-block:10px}}
+@media(orientation:landscape) and (max-height:520px){header{display:none}.abas{padding-top:2px}.abas a{padding:6px 12px;font-size:15px}.sub{padding:4px 16px}.sub a{padding:3px 12px}}
+</style>
 <main>
 <div id="stage"><p id="msg">Carregando o 3D…</p><div id="tags"></div>
 <div class="bar" id="tabs"><div class="seg" role="group" aria-label="Piscina"><button id="t-g" aria-pressed="true">Grande</button><button id="t-p" aria-pressed="false">Pequena</button><button id="t-a" aria-pressed="false">As duas</button></div></div>
