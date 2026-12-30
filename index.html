@@ -14,8 +14,9 @@ button,input,textarea{font:inherit;color:inherit}button{min-height:44px;cursor:p
 :focus-visible{outline:3px solid var(--tag);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-<style>.abas{display:flex;gap:4px;padding:10px 16px 0;max-width:1240px;margin:auto;overflow-x:auto}.abas a{flex:none;padding:10px 14px;font-weight:600;text-decoration:none;color:var(--soft);border-bottom:3px solid transparent}.abas a[aria-current]{color:var(--ink);border-color:var(--deep)}</style>
-<nav class="abas" aria-label="Seções"><a href="index.html" aria-current="page">Piscinas</a><a href="reservatorios.html">Cisterna e caixas d'água</a></nav>
+<style>.abas,.sub{display:flex;gap:4px;padding:0 16px;max-width:1240px;margin:auto;overflow-x:auto}.abas{padding-top:10px}.abas a,.sub a{flex:none;text-decoration:none;font-weight:600;color:var(--soft)}.abas a{padding:10px 14px;font-size:17px;border-bottom:3px solid transparent}.abas a[aria-current]{color:var(--ink);border-color:var(--deep)}.sub{padding-top:10px;gap:6px}.sub a{padding:7px 14px;border-radius:18px;border:2px solid var(--line);font-size:15px}.sub a[aria-current]{background:var(--deep);border-color:var(--deep);color:#fff}</style>
+<nav class="abas" aria-label="Seções"><a href="index.html" aria-current="true">Água</a><a href="predio.html">Prédio em 3D</a></nav>
+<nav class="sub" aria-label="Água"><a href="index.html" aria-current="page">Piscinas</a><a href="reservatorios.html">Cisterna e caixas d'água</a></nav>
 <style>
 header{padding:18px 16px 14px;max-width:1240px;margin:auto}header p{color:var(--soft);margin-top:6px;max-width:66ch}
 main{display:grid;grid-template-columns:minmax(0,1fr)}
