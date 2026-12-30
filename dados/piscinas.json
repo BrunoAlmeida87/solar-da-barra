@@ -1,0 +1,101 @@
+{
+ "tipo": "piscinas",
+ "versao": 2,
+ "salvoEm": "2026-12-30T17:04:17.847Z",
+ "unidade": "m",
+ "medidas": {
+  "B": {
+   "nome": "Largura da parte reta",
+   "valor": 3.47,
+   "confirmada": true
+  },
+  "C": {
+   "nome": "Borda reta do lado do prédio",
+   "valor": 3.38,
+   "confirmada": true
+  },
+  "E": {
+   "nome": "Recuo da quina",
+   "valor": 1.05,
+   "confirmada": true
+  },
+  "D": {
+   "nome": "Lado da mureta",
+   "valor": 2.9,
+   "confirmada": true
+  },
+  "A": {
+   "nome": "Parte reta da borda do muro",
+   "valor": 3.89,
+   "confirmada": true
+  },
+  "F": {
+   "nome": "",
+   "valor": 0.9761529271206691,
+   "confirmada": false
+  },
+  "J": {
+   "nome": "Profundidade da parte funda",
+   "valor": 1.52,
+   "confirmada": true
+  },
+  "K": {
+   "nome": "Profundidade da parte rasa",
+   "valor": 1.2,
+   "confirmada": true
+  },
+  "H": {
+   "nome": "Comprimento da queda",
+   "valor": 0.51,
+   "confirmada": true
+  },
+  "X": {
+   "nome": "Conferência (opcional)",
+   "valor": null,
+   "confirmada": false
+  },
+  "L": {
+   "nome": "Comprimento",
+   "valor": 3.82,
+   "confirmada": true
+  },
+  "M": {
+   "nome": "Largura",
+   "valor": 2.84,
+   "confirmada": true
+  },
+  "N": {
+   "nome": "Profundidade no meio",
+   "valor": 0.79,
+   "confirmada": true
+  },
+  "P": {
+   "nome": "Comprimento dos bancos laterais",
+   "valor": 2.76,
+   "confirmada": true
+  },
+  "R": {
+   "nome": "Largura dos bancos laterais",
+   "valor": 0.5,
+   "confirmada": true
+  },
+  "S": {
+   "nome": "Largura do banco do deck",
+   "valor": 0.51,
+   "confirmada": true
+  },
+  "T": {
+   "nome": "Água sobre o banco",
+   "valor": 0.43,
+   "confirmada": true
+  }
+ },
+ "curva": {
+  "modo": "total",
+  "contorno": 6.62,
+  "confirmada": true
+ },
+ "azulejo": null,
+ "local": "",
+ "obs": ""
+}

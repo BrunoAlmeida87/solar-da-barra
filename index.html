@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Volume das piscinas | Solar da Barra</title>
+<meta name="description" content="Cálculo do volume das duas piscinas, com desenho 3D, medição passo a passo, arquivo de medidas e relatório em PDF.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b2423);--ink:light-dark(#10302f,#e8f4f1);--soft:light-dark(#4b6664,#a5c2bd);--scene:light-dark(#dff1ec,#123533);--line:light-dark(#c9dcd7,#2a4f4c);--deep:light-dark(#0f6b66,#0f6b66);--tag:#d6331a;--warn:light-dark(#a02410,#ff9d86)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0;font-weight:800}h2{font-size:22px;line-height:1.15;margin:0 0 4px;font-weight:800}p{margin:0}
+button,input,textarea{font:inherit;color:inherit}button{min-height:44px;cursor:pointer;border:0;border-radius:8px}
+:focus-visible{outline:3px solid var(--tag);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>.abas{display:flex;gap:4px;padding:10px 16px 0;max-width:1240px;margin:auto;overflow-x:auto}.abas a{flex:none;padding:10px 14px;font-weight:600;text-decoration:none;color:var(--soft);border-bottom:3px solid transparent}.abas a[aria-current]{color:var(--ink);border-color:var(--deep)}</style>
+<nav class="abas" aria-label="Seções"><a href="index.html" aria-current="page">Piscinas</a><a href="reservatorios.html">Cisterna e caixas d'água</a></nav>
+<style>
+header{padding:18px 16px 14px;max-width:1240px;margin:auto}header p{color:var(--soft);margin-top:6px;max-width:66ch}
+main{display:grid;grid-template-columns:minmax(0,1fr)}
+#stage{position:sticky;top:0;z-index:5;height:46svh;min-height:290px;background:var(--scene);overflow:hidden}
+#stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:none}
+#tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#tags>*{position:absolute;left:0;top:0;white-space:nowrap}
+.dim{pointer-events:auto;min-height:28px;min-width:28px;padding:0 8px;border-radius:14px;background:var(--tag);color:#fff;font-weight:800;font-size:14px;line-height:28px}
+.dim.on{outline:3px solid #fff;z-index:3}
+.dim.ok{background:#0b5753}
+.place{font-size:13px;font-weight:600;color:var(--soft)}
+.name{font-weight:800;background:var(--bg);padding:4px 10px;border-radius:8px;font-size:15px}
+.bar{position:absolute;left:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}.bar>*{pointer-events:auto}
+#tabs{top:10px}#views{bottom:10px}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px}
+.seg button,#agua{background:none;padding:0 13px;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--deep);color:#fff}
+#views .seg button,#agua{min-height:38px;font-size:14px;padding:0 11px}#agua{background:var(--bg);border-radius:10px}
+#msg{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:var(--soft)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 440px}#stage{height:100svh}}
+</style>
+<header><h1>Volume das piscinas</h1><p>Os números que já aparecem são estimativas tiradas das fotos, só para dar forma ao desenho. Troque cada letra pela medida real. Medida confirmada fica verde. Pode digitar em metros (5,20) ou centímetros (520).</p></header>
+<main>
+<div id="stage"><p id="msg">Carregando o 3D…</p><div id="tags"></div>
+<div class="bar" id="tabs"><div class="seg" role="group" aria-label="Piscina"><button id="t-g" aria-pressed="true">Grande</button><button id="t-p" aria-pressed="false">Pequena</button><button id="t-a" aria-pressed="false">As duas</button></div></div>
+<div class="bar" id="views"><div class="seg" role="group" aria-label="Vista"><button id="v-iso" aria-pressed="true">3D</button><button id="v-top" aria-pressed="false">De cima</button><button id="v-side" aria-pressed="false">De lado</button></div><button id="agua" aria-pressed="true">Tirar água</button></div></div>
+<style>
+#panel{padding-bottom:32px}
+.vol{background:var(--deep);color:#fff;padding:16px}.vol b{display:block;font-size:40px;line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums}.vol span{display:block}.vol .st{font-size:14px;margin-top:4px}
+.pool,.out{padding:20px 16px 0}
+.pool>p{color:var(--soft);font-size:15px}
+.row{display:grid;grid-template-columns:34px minmax(0,1fr) 112px;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.row i{font-style:normal;font-weight:800;width:32px;height:32px;border-radius:16px;background:var(--tag);color:#fff;display:grid;place-items:center}
+.row.ok i{background:#0b5753}
+.row label{font-weight:600;line-height:1.25;display:block}.row small{display:block;font-size:14px;line-height:1.35;color:var(--soft);margin-top:2px}
+.f{display:flex;align-items:center;gap:5px}.f input{width:100%;height:46px;border:2px solid var(--line);border-radius:8px;background:var(--bg);text-align:right;padding:0 8px;font-weight:600;font-variant-numeric:tabular-nums}
+.row.ok input{border-color:var(--deep)}
+.warn{color:var(--warn)!important;font-weight:600;margin-top:12px}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:7px 0 7px 6px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left;padding-left:0}th{font-size:14px;color:var(--soft);font-weight:600}tr:last-child td{font-weight:800}
+h3{font-size:17px;margin:20px 0 0}
+.out{margin-top:12px}.out label{display:block;font-weight:600;margin-top:12px}.out input,.out textarea{width:100%;border:2px solid var(--line);border-radius:8px;background:var(--bg);padding:10px;margin-top:4px}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.act button{padding:0 16px;font-weight:600;background:none;border:2px solid var(--line)}.act #pdf{background:var(--tag);border-color:var(--tag);color:#fff;flex:1 1 100%;min-height:52px;font-weight:800}
+#start{margin-top:12px;background:#fff;color:#0f6b66;font-weight:800;width:100%;min-height:50px}
+#guia{padding:16px;border-bottom:1px solid var(--line)}#guia .top{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:15px}
+.lk{background:none;padding:0;color:light-dark(#0f6b66,#7fd6c8);font-weight:600;text-decoration:underline;text-underline-offset:3px;font-size:15px;text-align:left}
+.prog{height:6px;border-radius:3px;background:var(--line);margin:4px 0 14px}.prog b{display:block;height:100%;border-radius:3px;background:var(--deep)}
+#guia h2{display:flex;gap:10px;align-items:center}#guia h2 i{font-style:normal;flex:none;width:38px;height:38px;border-radius:19px;background:var(--tag);color:#fff;display:grid;place-items:center}#guia h2 i.ok{background:#0b5753}
+#gd{margin-top:6px}#gm{color:var(--soft);font-size:15px;min-height:46px;margin-top:8px}
+.big{display:flex;gap:8px;margin-top:12px}.big input{flex:1;height:60px;font-size:28px;font-weight:800;text-align:right;padding:0 14px;border:2px solid var(--deep);border-radius:8px;background:var(--bg)}
+.unit{flex:none;width:34px;min-height:44px;padding:0;background:none;font-weight:600;color:light-dark(#0f6b66,#7fd6c8);text-decoration:underline;text-underline-offset:3px;font-size:15px}.big .unit{width:104px;border:2px solid var(--line);text-decoration:none}
+.nav{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px;margin-top:10px}.nav button{min-height:52px;font-weight:600;background:none;border:2px solid var(--line)}.nav #gn{background:var(--deep);border-color:var(--deep);color:#fff;font-weight:800}
+.tile{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px;align-items:center;padding:14px 16px 0}.tile label{font-weight:600;line-height:1.25}.tile small{display:block;font-weight:400;font-size:14px;color:var(--soft);margin-top:2px}
+#say,#say2{margin-top:10px;min-height:24px}
+</style>
+<div id="panel">
+<section id="guia" hidden aria-label="Medir passo a passo"><div class="top"><span id="gc"></span><button class="lk" id="gx">Ver lista completa</button></div><div class="prog"><b id="gb"></b></div>
+<h2><i id="gl"></i><label for="gi" id="gt"></label></h2><p id="gd"></p><div class="big"><input id="gi" inputmode="decimal" autocomplete="off" aria-describedby="gd gm"><button class="unit" id="gu"></button></div><p id="gm" aria-live="polite"></p>
+<div class="nav"><button id="gp">Voltar</button><button id="gs">Pular</button><button id="gn">Próxima</button></div></section>
+<div class="vol" aria-live="polite"><span id="vt"></span><b id="vm"></b><span id="vl"></span><span class="st" id="vs"></span><span class="st" id="sv"></span><button id="start">Medir passo a passo</button></div>
+<div class="tile" id="tl"><label for="az">10 azulejos seguidos, com rejunte<small>Opcional. Em qualquer medida, toque em “m” para trocar por contagem de azulejos.</small></label><div class="f"><input id="az" inputmode="decimal" autocomplete="off"><span>cm</span></div></div>
+<section class="pool" id="pg"><h2>Piscina grande</h2><p>Meça por dentro, de azulejo a azulejo, sem contar a borda de granito. Profundidades: da linha da água até o fundo.</p><div id="rg"></div><p id="oldg"></p><p class="warn" id="wg"></p><h3>Como o volume foi somado</h3><div id="cg"></div></section>
+<section class="pool" id="pp" hidden><h2>Piscina pequena</h2><p>Meça por dentro, de azulejo a azulejo. O banco faz um U: as duas laterais e o lado do deck. O lado encostado na piscina grande não tem banco.</p><div id="rp"></div><p class="warn" id="wp"></p><h3>Como o volume foi somado</h3><div id="cp"></div></section>
+<section class="out"><h2>Salvar as medidas</h2><p>Cada número digitado já fica guardado neste navegador. Baixe o arquivo para ter uma cópia segura ou continuar em outro aparelho.</p>
+<div class="act"><button id="json">Baixar medidas (JSON)</button><button id="abrir">Abrir arquivo salvo</button><input id="arq" type="file" hidden aria-label="Arquivo de medidas"></div><p id="say2" role="status"></p></section>
+<section class="out"><h2>Relatório</h2><p>PDF com as vistas 3D das duas piscinas, todas as medidas e o volume de cada uma.</p>
+<label for="local">Local</label><input id="local" maxlength="80" placeholder="Nome do prédio ou endereço">
+<label for="obs">Observações</label><textarea id="obs" rows="2" maxlength="400" placeholder="Quem mediu, nível da água no dia"></textarea>
+<div class="act"><button id="pdf">Exportar relatório em PDF</button><button id="copy">Copiar medidas</button><button id="reset">Voltar às estimativas</button></div><p id="say" role="status"></p></section>
+</div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i);
+/* ---------- medidas: id, nome, como medir, estimativa ---------- */
+const M={
+g:[['B','Largura da parte reta','No lado do gramado, de parede a parede',3.65],
+['C','Borda reta do lado do prédio','Do canto no gramado até onde a borda começa a arredondar',3.75],
+['E','Recuo da quina','Quanto a mureta fica para trás da linha da borda reta do prédio',1.24],
+['D','Lado da mureta','De onde a quina arredondada termina até o canto da escada',3.1],
+['A','Borda reta do lado do muro','Do canto no gramado até onde a borda começa a curvar',4.3],
+['F','Curva do lado do muro','Só a parte curva: do fim de A até o canto da escada, com barbante encostado na borda',7.2],
+['J','Profundidade da parte funda','Na parte reta, da linha da água ao fundo',1.5],
+['K','Profundidade da parte rasa','Na parte curva, da linha da água ao fundo',1.2],
+['G','Onde a queda começa','Do gramado até o ponto em que o fundo raso começa a descer',4.3],
+['H','Comprimento da queda','Na horizontal, desse ponto até onde o fundo fica plano de novo. Se for degrau reto, digite 0',.55],
+['X','Conferência (opcional)','Em linha reta sobre a água, do fim de A até o canto da escada',null]],
+p:[['L','Comprimento','Da mureta com a piscina grande até o lado do deck',4.05],
+['M','Largura','Ao longo da mureta, do lado do muro ao lado do prédio',3.1],
+['N','Profundidade no meio','Da linha da água ao fundo, fora do banco',1],
+['P','Comprimento dos bancos laterais','Os dois são iguais, meça um só: da parede do deck até onde o banco acaba',2.55],
+['R','Largura dos bancos laterais','Da parede até a quina do banco. Se forem diferentes, use a média',.5],
+['S','Largura do banco do deck','Da parede até a quina do banco, no lado menor',.5],
+['T','Água sobre o banco','Da linha da água até o assento',.45]]};
+const TIP={B:'No lado do gramado, estique a trena de uma parede à outra, por dentro. Sozinho, prenda a ponta com um peso.',
+A:'Encoste a trena esticada na borda do muro, a partir do canto do gramado. Pare onde a borda começa a se afastar da trena: ali começa a curva.',
+C:'Do outro canto do gramado, siga a borda do prédio e pare onde ela começa a arredondar.',
+E:'Prolongue a borda reta do prédio com a trena e meça, em esquadro, até a linha da mureta da piscina pequena.',
+D:'Siga a mureta, de onde a quina arredondada termina até o canto da escada.',
+J:'Encoste o cabo da peneira no fundo, perto do gramado. Marque com o dedo a linha da água e meça o cabo. Repita em 3 pontos e use a média: é a medida que mais pesa.',
+F:'Encoste um barbante na borda, só na parte curva: do ponto onde A terminou até o canto da escada. Depois meça o barbante.',
+G:'Com o cabo no fundo raso, venha da escada para o gramado até sentir o fundo descer. Meça na borda do muro a distância do gramado até esse ponto.',
+H:'Continue arrastando o cabo até parar de descer. Meça na horizontal quanto andou.',
+K:'Encoste o cabo no fundo perto da escada. Marque a linha da água e meça o cabo. Repita em 3 pontos e use a média: é a medida que mais pesa.',
+M:'Meça ao longo da mureta que separa as duas piscinas, de parede a parede.',
+L:'Da mureta até a parede do lado do deck, por dentro.',
+P:'Os dois bancos são iguais, meça um só: da parede do deck até onde ele acaba.',
+R:'Da parede até a quina do banco. Se os dois lados forem diferentes, use a média.',
+S:'No banco do lado do deck: da parede até a quina.',
+N:'Encoste o cabo no fundo, fora do banco. Marque a linha da água e meça o cabo.',
+T:'Apoie a trena no assento do banco e leia na linha da água.'},ORD=[...'BCEDAFJKGHMLPRSNT'],OPC='X';
+const ALL=[...M.g,...M.p],poolOf=id=>M.g.some(m=>m[0]===id)?'g':'p';
+const fresh=()=>({v:Object.fromEntries(ALL.map(m=>[m[0],m[3]])),ok:{},local:'',obs:'',tab:'g',fm:'arco',tile:null});
+let S=fresh();
+/* P e Q são iguais: quem tinha medido só Q não perde a medida */
+/* versões antigas: F era a borda inteira ou uma flecha, e G ia até o fim da queda */
+const norm=N=>{if(!N.ok.P&&N.ok.Q&&N.v.Q){N.v.P=N.v.Q;N.ok.P=1}
+ if(N.fm!=='arco'){if(N.fm!=='corda'&&N.okA&&N.arc){N.v.F=N.arc>N.v.A+N.v.B+N.v.E?N.arc-N.v.A:N.arc;N.ok.F=1}else delete N.ok.F;if(N.ok.G&&N.ok.H)N.v.G+=N.v.H;else delete N.ok.G;N.fm='arco';delete N.arc;delete N.okA}return N};
+const KEY='piscinas-v1',load=d=>{if(d&&d.v)S=norm({...fresh(),...d,v:{...fresh().v,...d.v},ok:d.ok||{},fm:d.fm||(d.ok&&d.ok.F?'corda':'total')})};
+try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));$('sv').textContent='Salvo neste navegador às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}catch(e){$('sv').textContent='Este navegador não guarda os dados. Baixe o JSON antes de sair.'}};
+const n2=(x,d=2)=>x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const lit=x=>Math.round(x*1000).toLocaleString('pt-BR');
+
+/* ---------- geometria (u = ao longo do muro, v = do muro ao prédio) ---------- */
+const area=P=>{let a=0,cx=0;P.forEach((p,i)=>{const q=P[(i+1)%P.length],k=p[0]*q[1]-q[0]*p[1];a+=k;cx+=(p[0]+q[0])*k});return{a:a/2,cu:a?cx/(3*a):0}};
+const cut=(P,k,s)=>{const o=[];P.forEach((p,i)=>{const q=P[(i+1)%P.length],a=s*(p[0]-k),b=s*(q[0]-k);if(a>=0)o.push(p);if(a*b<0){const t=a/(a-b);o.push([k,p[1]+t*(q[1]-p[1])])}});return o};
+/* lado do muro: reta A e depois um quarto de elipse de contorno F, que chega em esquadro à mureta */
+const qLen=(a,b)=>{let L=0,x=0,y=0;for(let i=1;i<=400;i++){const t=Math.PI/2*i/400,X=a*Math.sin(t),Y=b-b*Math.cos(t);L+=Math.hypot(X-x,Y-y);x=X;y=Y}return L};
+const qSide=(F,b)=>{let l=.01,h=20;for(let i=0;i<44;i++){const m=(l+h)/2;qLen(m,b)<F?l=m:h=m}return l};
+const bigShape=v=>{const{A,B,C,E,tot:T,qu:U}=v,y=B+E,P=[[0,0]],q=Math.PI/2;
+ for(let i=0;i<=96;i++)P.push([A+(T-A)*Math.sin(q*i/96),y-y*Math.cos(q*i/96)]);
+ if(E>.01){const a=Math.max(.02,U-C);for(let i=0;i<=24;i++)P.push([C+a*Math.cos(q*i/24),y-E*Math.sin(q*i/24)])}
+ P.push([0,B]);return{P,chord:Math.hypot(T-A,y)}};
+const depthG=v=>u=>u<=v.G?v.J:u>=v.G+v.H?v.K:v.J+(v.K-v.J)*(u-v.G)/v.H;
+function calcG(v){const{P,chord}=bigShape(v),g=v.G,h=v.G+v.H,z=[];
+ const add=(n,Q,d)=>{const r=area(Q);if(r.a>1e-6){const p=d(r.cu);z.push([n,r.a,p,r.a*p])}};
+ add('Fundo da parte reta',cut(P,g,-1),()=>v.J);
+ if(v.H>0)add('Queda inclinada (média)',cut(cut(P,g,1),h,-1),depthG(v));
+ add('Fundo da parte curva',cut(P,h,1),()=>v.K);
+ return{z,area:area(P).a,vol:z.reduce((s,r)=>s+r[3],0),chord}}
+function calcP(v){const top=v.L*v.M,b=(v.P+v.Q)*v.R+Math.max(0,v.M-2*v.R)*v.S,z=[['Miolo, sem banco',top-b,v.N,(top-b)*v.N],['Água sobre os bancos',b,v.T,b*v.T]];return{z,area:top,vol:z[0][3]+z[1][3]}}
+/* comprimento total T = A + avanço da curva; a quina termina em U = T - D; a queda vai de G (raso) para o gramado */
+const memo={};const eff=()=>{const v={...S.v};v.Q=v.P;const k=v.F+'|'+(v.B+v.E);if(memo.k!==k){memo.k=k;memo.x=qSide(v.F,v.B+v.E)}v.tot=v.A+memo.x;v.qu=v.tot-v.D;v.top=Math.min(v.G,v.tot);v.H=Math.min(v.H,v.top);v.G=v.top-v.H;return v};
+const val=id=>S.v[id],put=(id,x)=>{S.v[id]=x},isOk=id=>!!S.ok[id],mark=(id,b)=>{if(b)S.ok[id]=1;else delete S.ok[id]};
+const DEF=Object.fromEntries(ALL.map(m=>[m[0],m[3]])),scale=()=>{const q=[['M',3.1],['L',4.05]].filter(e=>S.ok[e[0]]).map(e=>S.v[e[0]]/e[1]);return q.length?q.reduce((a,b)=>a+b)/q.length:1};
+/* o que ainda não foi medido vem das fotos, na escala da piscina pequena já medida */
+const guess=()=>{const k=scale();for(const i of'BCEDAFH')if(!S.ok[i])S.v[i]=DEF[i]*k;if(!S.ok.G)S.v.G=S.v.A};
+const photo=id=>'BCEDAF'.includes(id)?DEF[id]*scale():0;
+/* margem: 2 cm por medida feita; 15% (ou 30 cm de profundidade) no que ainda é estimativa */
+const margin=k=>k==='a'?Math.hypot(margin('g'),margin('p')):Math.hypot(...need(k).map(m=>{const i=m[0],t=isOk(i)?.02:'JKNT'.includes(i)?.3:Math.max(.1,val(i)*.15);return impact(i)/.05*t}));
+const nm=m=>m[1],how=m=>m[2];
+const calc=()=>{const v=eff();return{g:calcG(v),p:calcP(v)}};
+const impact=id=>{const o=S.v[id],k=poolOf(id),f=y=>{S.v[id]=y;const V=calc()[k].vol;S.v[id]=o;return V};return Math.abs(f(o+.05)-f(Math.max(0,o-.05)))/2};
+function warns(c){const v=eff(),g=[],p=[];
+ if(v.F<=v.B+v.E)g.push(`A curva (F) precisa ser maior que B + E, que dá ${n2(v.B+v.E)} m.`);
+ if(v.qu<v.C)g.push(`Pelas medidas, a mureta começaria a ${n2(v.qu)} m do gramado, antes do fim da borda reta (C). Confira A, F, D e C.`);
+ if(S.v.G>v.tot)g.push('A queda (G) começaria depois do fim da piscina.');if(S.v.H>v.top)g.push('A queda (H) está maior que a distância G.');
+ if(isOk('J')&&isOk('K')&&v.J<v.K)g.push('J ficou mais rasa que K. Pela sua descrição, a parte reta é a mais funda.');
+ if(v.X){const d=v.X-c.g.chord;if(Math.abs(d)>.05)g.push(`O barbante deveria dar ${n2(c.g.chord)} m pelas outras medidas, e X está em ${n2(v.X)} m. Confira A, B, E e F, ou veja se os cantos estão no esquadro.`)}
+ if(2*v.R>v.M)p.push('Os dois bancos laterais somados passam da largura M.');
+ if(v.P>v.L||v.Q>v.L)p.push('Um banco lateral está mais comprido que a piscina (L).');
+ if(v.S>Math.min(v.P,v.Q))p.push('S está maior que o comprimento de um banco lateral.');
+ if(v.T>=v.N)p.push('A água sobre o banco (T) precisa ser menor que a profundidade (N).');
+ return{g,p}}
+
+/* ---------- lista de medidas ---------- */
+const need=k=>M[k].filter(m=>!OPC.includes(m[0])),left=k=>need(k).filter(m=>!isOk(m[0])).map(m=>m[0]);
+for(const k of['g','p'])$('r'+k).innerHTML=M[k].map(m=>`<div class="row" id="row-${m[0]}"><i>${m[0]}</i><div><label for="m-${m[0]}" id="n-${m[0]}"></label><small id="h-${m[0]}"></small></div><div class="f"><input id="m-${m[0]}" inputmode="decimal" autocomplete="off" aria-describedby="h-${m[0]}"><button class="unit" id="u-${m[0]}"></button></div></div>`).join('');
+let act=null,gid=null;const U={},HM=Object.fromEntries(ALL.map(m=>[m[0],m]));
+const parse=t=>{t=t.trim().replace(/\s|c?m$/g,'').replace(',','.');return/^\d*\.?\d+$|^\d+\.$/.test(t)?+t:NaN};
+/* devolve [mensagem, erro?] */
+function enter(id,t){if(id==='X'&&!t.trim()){S.v.X=null;delete S.ok.X;refresh();return['']}
+ let x=parse(t),msg='';if(!(x>=0)||(x===0&&!'EFHSRP'.includes(id))){mark(id,0);refresh();return[t.trim()?'Digite um número, como 1,35.':'',1]}
+ if(U[id]){msg=`${n2(x,Number.isInteger(x)?0:1)} azulejos = ${n2(x*S.tile)} m.`;x*=S.tile}else if(x>=30){x/=100;msg=`Entendi em centímetros: ${n2(x)} m.`}
+ if(x>=30){mark(id,0);refresh();return['Esse valor está grande demais para a piscina.',1]}
+ put(id,x);mark(id,1);refresh();const e=photo(id),q=e?x/e:1,z=id==='E'?2:1.35;if(q>z||q<1/z)return[`${msg} Pelas fotos eu esperava uns ${n2(e,1)} m. Confira se mediu o trecho certo.`.trim(),1];return[msg]}
+const shown=id=>{const x=val(id);return x==null?'':U[id]?n2(x/S.tile,1).replace(',0',''):n2(x)};
+const hint=(id,t,b)=>{const h=$('h-'+id);h.className=b?'warn':'';h.textContent=t||how(HM[id])};
+function flip(id){if(!U[id]&&!S.tile){if(gid)guide(null);$('az').focus();$('tl').scrollIntoView({block:'center'});return}U[id]=!U[id];refresh(false);if(gid)card()}
+for(const m of ALL){const id=m[0],e=$('m-'+id);
+ e.onfocus=()=>{act=id;e.select();if(S.tab!=='a'&&S.tab!==poolOf(id))setTab(poolOf(id));light()};
+ e.oninput=()=>hint(id,...enter(id,e.value));
+ e.onblur=()=>{act=null;fill(id);hint(id);light()};
+ e.onkeydown=ev=>{if(ev.key==='Enter'){const l=M[poolOf(id)],n=l[l.findIndex(q=>q[0]===id)+1];n?$('m-'+n[0]).focus():e.blur()}};
+ $('u-'+id).onclick=()=>flip(id)}
+$('az').oninput=()=>{const x=parse($('az').value);S.tile=x>0&&x<1000?x/1000:null;if(!S.tile)for(const k in U)delete U[k];refresh(false)};
+/* ---------- passo a passo ---------- */
+function card(){const id=gid,m=HM[id],i=ORD.indexOf(id),n=ORD.filter(isOk).length;$('gc').textContent=n===ORD.length?'Tudo medido':ORD.length-n===1?'Falta 1 medida':`Faltam ${ORD.length-n} medidas`;$('gb').style.width=n/ORD.length*100+'%';
+ $('gl').textContent=id;$('gl').className=isOk(id)?'ok':'';$('gt').textContent=nm(m);$('gd').textContent=TIP[id];
+ $('gi').value=isOk(id)?shown(id):'';$('gi').placeholder=shown(id);$('gu').textContent=U[id]?'azulejos':'metros';$('gu').setAttribute('aria-label','Trocar unidade');
+ $('gp').disabled=!i;$('gn').textContent=i===ORD.length-1||(!rever&&ORD.slice(i+1).every(isOk))?'Concluir':'Próxima';tellImpact()}
+const tellImpact=()=>{const L=Math.round(impact(gid)*100)*10;$('gm').className='';$('gm').textContent=`Errar 5 cm aqui muda o volume em cerca de ${L.toLocaleString('pt-BR')} litros.`};
+function guide(id){const was=gid;gid=act=id;$('guia').hidden=!id;for(const q of document.querySelectorAll('#panel>:not(#guia)'))q.hidden=!!id;
+ if(!id){view&&view.focusOn(null);setTab(S.tab);return}
+ if(S.tab!==poolOf(id)){S.tab=poolOf(id);for(const k of['g','p','a'])$('t-'+k).setAttribute('aria-pressed',k===S.tab)}
+ refresh();view&&view.focusOn('JKGHNT'.includes(id)?'side':'top');card();if(!was)$('stage').scrollIntoView()}
+let rever=false;
+const go=d=>{let i=ORD.indexOf(gid)+d;if(d>0&&!rever)while(i<ORD.length&&isOk(ORD[i]))i++;if(i>=ORD.length){guide(null);setTab('a');return}if(i>=0){guide(ORD[i]);$('gi').focus()}};
+$('start').onclick=()=>{rever=ORD.every(isOk);guide(ORD.find(i=>!isOk(i)&&!OPC.includes(i))||ORD[0])};$('gx').onclick=()=>guide(null);$('gp').onclick=()=>go(-1);$('gs').onclick=()=>go(1);$('gn').onclick=()=>go(1);
+$('gu').onclick=()=>flip(gid);$('gi').onkeydown=e=>{if(e.key==='Enter')go(1)};
+$('gi').oninput=()=>{const[t,b]=enter(gid,$('gi').value);$('gl').className=isOk(gid)?'ok':'';{const n=ORD.filter(isOk).length;$('gb').style.width=n/ORD.length*100+'%';$('gc').textContent=n===ORD.length?'Tudo medido':ORD.length-n===1?'Falta 1 medida':`Faltam ${ORD.length-n} medidas`}if(t){$('gm').textContent=t;$('gm').className=b?'warn':''}else tellImpact()};
+const fill=id=>{const e=$('m-'+id);if(document.activeElement!==e)e.value=shown(id);$('u-'+id).textContent=U[id]?'az.':'m';$('u-'+id).setAttribute('aria-label','Trocar unidade da medida '+id);$('n-'+id).textContent=nm(HM[id])};
+const table=c=>`<table><tr><th>Trecho</th><th>Área m²</th><th>Prof. m</th><th>m³</th></tr>${c.z.map(r=>`<tr><td>${r[0]}</td><td>${n2(r[1])}</td><td>${n2(r[2])}</td><td>${n2(r[3])}</td></tr>`).join('')}<tr><td>Total</td><td>${n2(c.area)}</td><td>${n2(c.vol/c.area)}</td><td>${n2(c.vol)}</td></tr></table>`;
+const status=k=>{const l=k==='a'?[...left('g'),...left('p')]:left(k);return l.length?`Estimativa. Falta confirmar: ${l.join(', ')}`:'Todas as medidas confirmadas'};
+function refresh(draw=true){guess();const c=calc(),w=warns(c);
+ for(const m of ALL){fill(m[0]);$('row-'+m[0]).classList.toggle('ok',isOk(m[0]));if(document.activeElement!==$('m-'+m[0]))hint(m[0])}
+ if(document.activeElement!==$('az'))$('az').value=S.tile?n2(S.tile*1000,1):'';
+ $('oldg').textContent=`Por essas medidas, a piscina tem ${n2(eff().tot)} m do gramado até a escada.`;
+ $('start').textContent=ORD.some(isOk)?ORD.every(i=>isOk(i)||OPC.includes(i))?'Rever passo a passo':'Continuar medindo passo a passo':'Medir passo a passo';
+ for(const k of['g','p']){$('c'+k).innerHTML=table(c[k]);$('w'+k).textContent=w[k].join(' ')}
+ const t=S.tab,V=t==='a'?c.g.vol+c.p.vol:c[t].vol;
+ $('vt').textContent={g:'Piscina grande',p:'Piscina pequena',a:'As duas somadas'}[t];
+ $('vm').textContent=n2(V)+' m³';$('vl').textContent=lit(V)+' litros'+(t==='a'?` (grande ${lit(c.g.vol)}, pequena ${lit(c.p.vol)})`:'');
+ {const e=margin(t);$('vs').textContent=`${status(t)}. Margem: ± ${(Math.round(e*100)*10).toLocaleString('pt-BR')} litros (${n2(e/V*100,1)}%)`}
+ for(const f of['local','obs'])if(document.activeElement!==$(f))$(f).value=S[f];
+ save();if(draw&&view)view.build()}
+const light=()=>view&&view.paint();
+function setTab(t){S.tab=t;for(const k of['g','p','a'])$('t-'+k).setAttribute('aria-pressed',k===t);$('pg').hidden=t==='p';$('pp').hidden=t==='g';refresh();view&&view.fit()}
+for(const k of['g','p','a'])$('t-'+k).onclick=()=>{if(gid)guide(null);setTab(k)};
+for(const f of['local','obs'])$(f).oninput=()=>{S[f]=$(f).value;save()};
+
+/* ---------- 3D ---------- */
+let view=null;
+function make3D(){const T=THREE,st=$('stage'),rd=new T.WebGLRenderer({antialias:true,alpha:true});
+ rd.setPixelRatio(Math.min(devicePixelRatio||1,2));st.prepend(rd.domElement);$('msg').remove();
+ const sc=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.1,200),oc=new T.OrbitControls(cam,rd.domElement);
+ oc.maxPolarAngle=Math.PI*.495;oc.enablePan=true;oc.minDistance=2;oc.maxDistance=60;
+ sc.add(new T.HemisphereLight(0xffffff,0x9fc9c2,.85));const sun=new T.DirectionalLight(0xffffff,.55);sun.position.set(-4,9,6);sc.add(sun);
+ const tc=document.createElement('canvas');tc.width=tc.height=512;{const x=tc.getContext('2d'),p=['#8fbfc0','#7fb3b8','#9ccbc7','#6fa3ad','#88bcc2','#a9d2cc'];x.fillStyle='#e6efec';x.fillRect(0,0,512,512);let s=7;for(let i=0;i<64;i++){s=(s*16807)%2147483647;x.fillStyle=p[s%6];x.fillRect(i%8*64+2,(i>>3)*64+2,60,60)}}
+ const tex=new T.CanvasTexture(tc);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=8;tex.repeat.set(1/1.6,1/1.6);
+ const tile=new T.MeshLambertMaterial({map:tex}),slope=new T.MeshLambertMaterial({map:tex,color:0xffd9a8}),bench=new T.MeshLambertMaterial({map:tex,color:0xf4ffff,emissive:0x1f3a38}),stone=new T.MeshLambertMaterial({color:0xb4b8b6}),steel=new T.MeshStandardMaterial({color:0xd5dbdd,metalness:.5,roughness:.35});
+ const water=new T.MeshBasicMaterial({color:0x1f9d94,transparent:true,opacity:.3,depthWrite:false,side:T.DoubleSide}),edge=new T.LineBasicMaterial({color:0x2f6f6b,transparent:true,opacity:.75});
+ const red=new T.MeshBasicMaterial({color:0xd6331a,depthTest:false,transparent:true}),grn=new T.MeshBasicMaterial({color:0x0b5753,depthTest:false,transparent:true});
+ const G={g:new T.Group,p:new T.Group},Dm={g:new T.Group,p:new T.Group};sc.add(G.g,G.p,Dm.g,Dm.p);
+ let dims=[],places=[],names=[],wet=true,mode='iso',only=false;
+ const VIS={iso:'ABCDEFGHJKXLMNPRST',top:'ABCDEFGHXLMPRS',side:'GHJKMNRT'},vis1=(d,m)=>only?d.id===act:d.id===act||(VIS[m].includes(d.id)&&!(d.id==='X'&&S.v.X==null)),seen=(d,t,m)=>d.k===t&&vis1(d,m);
+ const v3=(u,v,y)=>new T.Vector3(u,y,-v);
+ const wipe=g=>{for(const o of[...g.children]){g.remove(o);o.geometry&&o.geometry.dispose()}};
+ const shape=P=>{const s=new T.Shape();P.forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));return s};
+ const flat=(P,yf,mat,g)=>{const q=new T.ShapeGeometry(shape(P)),a=q.attributes.position;for(let i=0;i<a.count;i++){const u=a.getX(i),v=a.getY(i);a.setXYZ(i,u,yf(u),-v)}q.computeVertexNormals();const m=new T.Mesh(q,mat);g.add(m);return m};
+ /* paredes visíveis só por dentro: a parede da frente some e deixa ver o fundo */
+ const wall=(P,top,bot,mat,g,open)=>{const p=[],t=[];let s=0;const n=P.length;for(let i=0;i<(open?n-1:n);i++){const a=P[i],b=P[(i+1)%n],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<1e-6)continue;const yt=top,ya=bot(a[0]),yb=bot(b[0]);
+  const A=[a[0],yt,-a[1]],B=[b[0],yt,-b[1]],C=[b[0],yb,-b[1]],D=[a[0],ya,-a[1]];p.push(...A,...C,...D,...A,...B,...C);t.push(s,yt,s+l,yb,s,ya,s,yt,s+l,yt,s+l,yb);s+=l}
+  const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(p,3));q.setAttribute('uv',new T.Float32BufferAttribute(t,2));q.computeVertexNormals();g.add(new T.Mesh(q,mat))};
+ const grow=(P,d)=>{const Q=P.filter((p,i)=>{const q=P[(i+1)%P.length];return Math.hypot(p[0]-q[0],p[1]-q[1])>1e-4}),n=Q.length;return Q.map((p,i)=>{const a=Q[(i+n-1)%n],b=Q[(i+1)%n],e1=[p[0]-a[0],p[1]-a[1]],e2=[b[0]-p[0],b[1]-p[1]],l1=Math.hypot(...e1),l2=Math.hypot(...e2),n1=[e1[1]/l1,-e1[0]/l1],n2=[e2[1]/l2,-e2[0]/l2];const k=d/Math.max(.35,1+n1[0]*n2[0]+n1[1]*n2[1]);return[p[0]+(n1[0]+n2[0])*k,p[1]+(n1[1]+n2[1])*k]})};
+ const cope=(P,g)=>{const s=shape(grow(P,.18));s.holes.push(new T.Path(P.map(p=>new T.Vector2(p[0],p[1]))));const q=new T.ExtrudeGeometry(s,{depth:.06,bevelEnabled:false});q.rotateX(-Math.PI/2);q.translate(0,.06,0);g.add(new T.Mesh(q,stone))};
+ const line=(L,g)=>g.add(new T.Line(new T.BufferGeometry().setFromPoints(L),edge));
+ const rod=(a,b,r,mat,g)=>{const d=b.clone().sub(a),l=d.length();if(l<.002)return null;const m=new T.Mesh(new T.CylinderGeometry(r,r,l,8),mat);m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());g.add(m);return m};
+ function dim(k,id,a,b,at=.5,thin){const g=Dm[k],mat=thin?red.clone():(isOk(id)?grn:red),ms=[rod(a,b,thin?.012:.022,mat,g)],d=b.clone().sub(a).normalize(),up=Math.abs(d.y)>.9?new T.Vector3(1,0,0):new T.Vector3(-d.z,0,d.x).normalize();
+  for(const p of[a,b])ms.push(rod(p.clone().addScaledVector(up,-.1),p.clone().addScaledVector(up,.1),.022,mat,g));ms.forEach(m=>m&&(m.renderOrder=9));dims.push({k,id,p:a.clone().lerp(b,at),ms})}
+ function build(){for(const k of['g','p']){wipe(G[k]);wipe(Dm[k])}dims=[];places=[];names=[];const v=eff(),y=.16;
+  /* grande */
+  {const g=G.g,{P}=bigShape(v),d=depthG(v),h=v.top,g0=h-Math.max(v.H,.002),dd=u=>u<=g0+1e-9?v.J:u>=h-1e-9?v.K:v.J+(v.K-v.J)*(u-g0)/(h-g0),Q=[];
+   P.forEach((p,i)=>{const q=P[(i+1)%P.length];Q.push(p);const c=[g0,h].map(k=>[(k-p[0])/(q[0]-p[0]),k]).filter(t=>t[0]>1e-6&&t[0]<1-1e-6).sort((a,b)=>a[0]-b[0]);for(const[t,k]of c)Q.push([k,p[1]+t*(q[1]-p[1])])});
+   const parts=[[cut(P,g0,-1),()=>-v.J,tile],[cut(cut(P,g0,1),h,-1),u=>-dd(u),slope],[cut(P,h,1),()=>-v.K,tile]];
+   for(const[R,f,m]of parts)if(R.length>2&&area(R).a>1e-5)flat(R,f,m,g);
+   wall(Q,.06,u=>-dd(u),tile,g);cope(P,g);const w=flat(P,()=>0,water,g);w.visible=wet;w.renderOrder=2;
+   line([...Q,Q[0]].map(p=>v3(p[0],p[1],-dd(p[0]))),g);for(const p of[[0,0],[0,v.B],[v.tot,v.B+v.E]])line([v3(...p,.06),v3(...p,-dd(p[0]))],g);
+   const n=P.findIndex(p=>Math.hypot(p[0]-v.tot,p[1]-v.B-v.E)<1e-6),i=Math.max(1,(n<0?P.length>90?97:2:n)-8),a=P[i],b=P[Math.min(i+1,P.length-1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,t=[(b[0]-a[0])/l,(b[1]-a[1])/l],o=[t[1],-t[0]];
+   for(const s of[-.25,.25]){const c=[a[0]+t[0]*s,a[1]+t[1]*s],pt=(x,yy)=>v3(c[0]+o[0]*x,c[1]+o[1]*x,yy),cv=new T.CatmullRomCurve3([pt(.35,.1),pt(.35,.6),pt(.15,.8),pt(-.08,.6),pt(-.12,-.5)]);g.add(new T.Mesh(new T.TubeGeometry(cv,24,.022,8),steel))}
+   for(const s of[-.12,-.4])rod(v3(a[0]-t[0]*.25-o[0]*.12,a[1]-t[1]*.25-o[1]*.12,s),v3(a[0]+t[0]*.25-o[0]*.12,a[1]+t[1]*.25-o[1]*.12,s),.03,steel,g);
+   const e=[v.tot,v.B+v.E],mid=[(v.A+e[0])/2,e[1]/2],k=Math.hypot(e[0]-v.A,e[1])||1,no=[e[1]/k,-(e[0]-v.A)/k];
+   dim('g','A',v3(0,-.4,y),v3(v.A,-.4,y));dim('g','B',v3(-.4,0,y),v3(-.4,v.B,y));dim('g','C',v3(0,v.B-.22,.03),v3(v.C,v.B-.22,.03),.45);
+   dim('g','D',v3(v.qu,v.B+v.E+.22,y),v3(...e.map((q,j)=>j?q+.22:q),y));if(v.E>.02)dim('g','E',v3(v.C-.12,v.B,y),v3(v.C-.12,v.B+v.E,y));
+   dim('g','X',v3(v.A,0,.03),v3(...e,.03),.76,1);{const arc=P.slice(1,98),mt=isOk('F')?grn:red,ms=[],yy=v.B+v.E,xx=v.tot-v.A,out=(i,o)=>{const t=Math.PI/2*i/96,a=Math.sin(t)/xx,b=-Math.cos(t)/yy,l=Math.hypot(a,b);return[arc[i][0]+a/l*o,arc[i][1]+b/l*o]};
+    const cv=new T.CatmullRomCurve3(Array.from({length:17},(_,i)=>v3(...out(i*6,.4),y))),tb=new T.Mesh(new T.TubeGeometry(cv,80,.022,8),mt);tb.userData.fix=1;Dm.g.add(tb);ms.push(tb);for(const i of[0,96])ms.push(rod(v3(...out(i,.28),y),v3(...out(i,.52),y),.022,mt,Dm.g));ms.forEach(o=>o.renderOrder=9);dims.push({k:'g',id:'F',p:cv.getPoint(.5),ms})}
+   const m=v.B*.42;if(v.H>.02)dim('g','H',v3(v.G,m,-v.K),v3(v.top,m,-v.K),.5);dim('g','G',v3(0,v.B*.2,.03),v3(v.top,v.B*.2,.03),.4);
+   dim('g','J',v3(-.12,-.12,0),v3(-.12,-.12,-v.J),.6);const q=P.reduce((a,b)=>b[0]-b[1]*.6>a[0]-a[1]*.6?b:a);dim('g','K',v3(q[0]+.1,q[1]-.1,0),v3(q[0]+.1,q[1]-.1,-v.K),.6);
+   places.push(['g','gramado',v3(-1.15,v.B/2,y)],['g','muro',v3(v.A*.5,-1.05,y)],['g','pilar do prédio',v3(v.C*.4,v.B+.75,y)],['g','escada',v3(a[0]+o[0]*.75,a[1]+o[1]*.75,y)]);names.push(['g','Grande',v3(v.C*.6,v.B*.5,.1)])}
+  /* pequena */
+  {const g=G.p,u0=v.tot-v.M,u1=v.tot,v0=v.B+v.E+.36,vt=v0+v.L,P=[[u0,v0],[u1,v0],[u1,vt],[u0,vt]],R=Math.min(v.R,v.M/2);
+   flat(P,()=>-v.N,tile,g);wall(P,.06,()=>-v.N,tile,g);cope(P,g);
+   if(R>0||v.S>0){const U=[[u0,vt-v.Q],[u0+R,vt-v.Q],[u0+R,vt-v.S],[u1-R,vt-v.S],[u1-R,vt-v.P],[u1,vt-v.P],[u1,vt],[u0,vt]];flat(U,()=>-v.T,bench,g);
+    wall(U.slice(0,6).reverse(),-v.T,()=>-v.N,bench,g,1);line([...U,U[0]].map(p=>v3(...p,-v.T+.005)),g)}
+   const w=flat(P,()=>0,water,g);w.visible=wet;w.renderOrder=2;line([...P,P[0]].map(p=>v3(...p,-v.N)),g);P.forEach(p=>line([v3(...p,.06),v3(...p,-v.N)],g));
+   dim('p','L',v3(u1+.4,v0,y),v3(u1+.4,vt,y));dim('p','M',v3(u0,vt+.4,y),v3(u1,vt+.4,y));dim('p','N',v3(u1+.12,v0-.12,0),v3(u1+.12,v0-.12,-v.N),.6);
+   dim('p','P',v3(u1-R*.4,vt,-v.T),v3(u1-R*.4,vt-v.P,-v.T),.6);
+   if(R>.02)dim('p','R',v3(u0,vt-v.Q+.12,-v.T),v3(u0+R,vt-v.Q+.12,-v.T),.5);if(v.S>.02)dim('p','S',v3((u0+u1)/2,vt,-v.T),v3((u0+u1)/2,vt-v.S,-v.T));dim('p','T',v3(u1-R,vt-v.P,0),v3(u1-R,vt-v.P,-v.T),.4);
+   places.push(['p','deck',v3((u0+u1)/2,vt+.95,y)],['p','muro',v3(u1+1.05,v0+v.L*.5,y)],['p','prédio',v3(u0-.8,v0+v.L*.5,y)],['p','piscina grande',v3((u0+u1)/2,v0-.8,y)]);names.push(['p','Pequena',v3((u0+u1)/2,v0+v.L*.5,.1)])}
+  const c=calc();names.forEach(n=>n[1]+=` · ${n2(c[n[0]].vol,1)} m³`);tagsDOM();show(S.tab);draw()}
+ const show=t=>{for(const k of['g','p']){G[k].visible=t==='a'||t===k;Dm[k].visible=t===k}};
+ function tagsDOM(){$('tags').replaceChildren(...dims.map(d=>{const b=document.createElement('button');b.className='dim';b.dataset.k=d.k;d.el=b;b.onclick=()=>{if(gid)return $('gi').focus();act=d.id;$('m-'+d.id).focus();$('row-'+d.id).scrollIntoView({block:innerWidth<900?'end':'center'})};return b}),...places.map(p=>{const s=document.createElement('span');s.className='place';s.textContent=p[1];p.el=s;return s}),...names.map(p=>{const s=document.createElement('span');s.className='name';s.textContent=p[1];p.el=s;return s}));paint(0)}
+ const proj=(p,w,h)=>{const q=p.clone().project(cam);return[(q.x+1)/2*w,(1-q.y)/2*h]};
+ function paint(go=1){for(const d of dims){const on=d.id===act;d.el.className='dim'+(on?' on':'')+(isOk(d.id)?' ok':'');d.el.textContent=on?`${d.id} ${val(d.id)==null?'':n2(val(d.id))}`:d.id;d.el.setAttribute('aria-label','Medida '+d.id);d.ms.forEach(m=>m&&!m.userData.fix&&m.scale.set(on?2.2:1,1,on?2.2:1))}sift(mode);if(go)draw()}
+ const sift=m=>dims.forEach(d=>d.ms.forEach(o=>o&&(o.visible=vis1(d,m))));
+ /* afasta etiquetas que se sobrepõem */
+ function spread(L,r){for(let n=0;n<40;n++)for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],dx=b[0]-a[0],dy=b[1]-a[1],w=(a[2]+b[2])/2+2,ox=w-Math.abs(dx),oy=r-Math.abs(dy);if(ox>0&&oy>0){if(ox<oy){const s=(dx<0?-1:1)*ox/2;a[0]-=s;b[0]+=s}else{const s=(dy<0?-1:1)*oy/2;a[1]-=s;b[1]+=s}}}return L}
+ const keep=(L,w,h)=>L.forEach(q=>{q[0]=Math.max(q[2]/2+4,Math.min(w-q[2]/2-4,q[0]));q[1]=Math.max(18,Math.min(h-18,q[1]))});
+ function draw(){const w=st.clientWidth,h=st.clientHeight,t=S.tab;rd.render(sc,cam);const put=(e,x,y)=>e.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`;
+  const vis=dims.filter(d=>{const s=seen(d,t,mode);d.el.hidden=!s;return s}),pl=places.filter(p=>p[0]===t&&mode!=='side'),L=[...vis.map(d=>[...proj(d.p,w,h),d.id===act?74:30]),...pl.map(p=>[...proj(p[2],w,h),p[1].length*7.4+6])];keep(L,w,h);spread(L,30);keep(L,w,h);pl.forEach((p,i)=>put(p.el,L[vis.length+i][0],L[vis.length+i][1]));vis.forEach((d,i)=>put(d.el,L[i][0],L[i][1]));
+  for(const p of places)p.el.hidden=t!==p[0]||mode==='side';for(const p of names){p.el.hidden=t!=='a';if(t==='a')put(p.el,...proj(p[2],w,h))}}
+ const dir={iso:[.28,1.15,1],top:[0,1,.0005],side:[0,.1,1]},isoP=[1,1.25,.75];
+ function aim(t,m,a,pad){const b=new T.Box3(),pts=[];for(const k of['g','p'])if(t==='a'||t===k)for(const g of t==='a'?[G[k]]:[G[k],Dm[k]]){b.expandByObject(g);g.updateMatrixWorld(true);g.traverse(o=>{if(!o.geometry)return;const a=o.geometry.attributes.position;for(let i=0;i<a.count;i+=a.count>60?3:1)pts.push(new T.Vector3().fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld))})}if(t!=='a')for(const p of places)if(p[0]===t&&!(m==='side'))pts.push(p[2]);const q=new T.Vector3();const c=b.getCenter(new T.Vector3()),d=new T.Vector3(...(m==='iso'&&t==='p'?isoP:dir[m])).normalize();cam.aspect=a;cam.updateProjectionMatrix();let r=3;for(let i=0;i<90;i++){cam.position.copy(c).addScaledVector(d,r);cam.lookAt(c);cam.updateMatrixWorld();let mx=0;for(const e of pts){q.copy(e).project(cam);if(Math.abs(q.z)>1)mx=9;mx=Math.max(mx,Math.abs(q.x)/pad[0],Math.abs(q.y)/pad[1])}if(mx<1)break;r*=1.04}
+  for(let n=0;n<14;n++){let x0=9,x1=-9,y0=9,y1=-9;for(const e of pts){q.copy(e).project(cam);x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)}const hh=Math.tan(cam.fov*Math.PI/360)*r,sx=(x0+x1)/2*hh*a,sy=(y0+y1)/2*hh,k=Math.max((x1-x0)/2/pad[0],(y1-y0)/2/pad[1]);c.addScaledVector(new T.Vector3().setFromMatrixColumn(cam.matrixWorld,0),sx).addScaledVector(new T.Vector3().setFromMatrixColumn(cam.matrixWorld,1),sy);r*=1+(k-1)*.8;cam.position.copy(c).addScaledVector(d,r);cam.lookAt(c);cam.updateMatrixWorld()}return c}
+ function fit(){const w=st.clientWidth,h=st.clientHeight;oc.target.copy(aim(S.tab,mode,w/h,[.9,Math.max(.5,1-130/h)]));oc.update();draw()}
+ function size(){const w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;rd.setSize(w,h,false);fit()}
+ function setMode(m){mode=m;for(const k of['iso','top','side'])$('v-'+k).setAttribute('aria-pressed',k===m);paint(0);fit()}
+ const focusOn=m=>{only=!!m;setMode(m||'iso')};
+ oc.addEventListener('change',draw);const ro=new ResizeObserver(size);ro.observe(st);
+ for(const m of['iso','top','side'])$('v-'+m).onclick=()=>setMode(m);
+ $('agua').onclick=()=>{wet=!wet;$('agua').textContent=wet?'Tirar água':'Pôr água';$('agua').setAttribute('aria-pressed',wet);build()};
+ /* imagem para o relatório */
+ function shot(t,m,w,h){const pr=rd.getPixelRatio(),p0=cam.position.clone(),tg=oc.target.clone(),q0=cam.quaternion.clone(),a0=cam.aspect,ac=act,on0=only;act=null;only=false;paint(0);sift(m);show(t);rd.setPixelRatio(1);rd.setSize(w,h,false);aim(t,m,w/h,[.88,.88]);rd.setClearColor(0xffffff,1);rd.render(sc,cam);
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(rd.domElement,0,0,w,h);x.textAlign='center';x.textBaseline='middle';
+  const txt=(s,X,Y,f,bg,fg,W)=>{x.font=f;if(bg){x.fillStyle=bg;x.beginPath();const H=38,r=19,l=X-W/2,o=Y-H/2;x.moveTo(l+r,o);x.arcTo(l+W,o,l+W,o+H,r);x.arcTo(l+W,o+H,l,o+H,r);x.arcTo(l,o+H,l,o,r);x.arcTo(l,o,l+W,o,r);x.fill()}x.fillStyle=fg;x.fillText(s,X,Y+1)};
+  if(t==='a')for(const n of names){const s=n[1],f='bold 26px Helvetica,Arial,sans-serif';x.font=f;txt(s,...proj(n[2],w,h),f,'#fff','#10302f',x.measureText(s).width+32)}
+  else{const pl=places.filter(p=>p[0]===t&&m!=='side');
+   const f='bold 22px Helvetica,Arial,sans-serif';x.font=f;const V=dims.filter(d=>seen(d,t,m)&&!(d.id==='X'&&S.v.X==null)),s=V.map(d=>`${d.id}  ${n2(val(d.id))}`),L=V.map((d,i)=>[...proj(d.p,w,h),x.measureText(s[i]).width+26]);x.font='22px Helvetica,Arial,sans-serif';pl.forEach(p=>L.push([...proj(p[2],w,h),x.measureText(p[1]).width+10]));spread(L,42);keep(L,w,h);pl.forEach((p,i)=>txt(p[1],L[V.length+i][0],L[V.length+i][1],'22px Helvetica,Arial,sans-serif',null,'#4b6664'));V.forEach((d,i)=>txt(s[i],L[i][0],L[i][1],f,isOk(d.id)?'#0b5753':'#d6331a','#fff',L[i][2]))}
+  const u=c.toDataURL('image/jpeg',.9);rd.setClearColor(0,0);rd.setPixelRatio(pr);act=ac;only=on0;show(S.tab);rd.setSize(st.clientWidth,st.clientHeight,false);cam.aspect=a0;cam.updateProjectionMatrix();cam.position.copy(p0);cam.quaternion.copy(q0);oc.target.copy(tg);cam.updateMatrixWorld();paint();return u}
+ return{build,paint,fit,size,shot,focusOn}}
+
+/* ---------- relatório ---------- */
+const say=(t,b,i='say')=>{$(i).textContent=t;$(i).className=b?'warn':''};
+function report(){const{jsPDF}=window.jspdf,d=new jsPDF({unit:'mm',format:'a4'}),c=calc(),W=warns(c),now=new Date(),miss=[...left('g'),...left('p')];
+ const ink=()=>d.setTextColor(16,48,47),soft=()=>d.setTextColor(75,102,100),f=(s,b)=>{d.setFont('helvetica',b?'bold':'normal');d.setFontSize(s)};
+ const cl=s=>String(s).replace(/[\u2010-\u2015\u2212]/g,'-').replace(/[\u201c\u201d]/g,'"').replace(/[\u2018\u2019]/g,"'").replace(/[^\x20-\xff\n]/g,'');
+ const text=(s,x,y,w,o)=>{const l=d.splitTextToSize(cl(s),w);d.text(l,x,y,o);return y+l.length*d.getFontSize()*.42};
+ const rows=(y,cols,R,last)=>{R.forEach((r,i)=>{f(9.5,i===0||(last&&i===R.length-1));i?ink():soft();cols.forEach((k,j)=>d.text(cl(r[j]),k[0],y,{align:k[1]}));d.setDrawColor(201,220,215);d.line(15,y+2,195,y+2);y+=6.3});return y};
+ ink();f(22,1);d.text('Volume das piscinas',15,22);f(11);soft();d.text('Solar da Barra',15,29);let y=34.5;if(S.local.trim())y=text(S.local.trim(),15,y,180);d.text('Relatório de '+now.toLocaleDateString('pt-BR')+' às '+now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),15,y);y+=5;
+ d.addImage(view.shot('a','iso',1500,960),'JPEG',15,y,180,115.2);y+=122;
+ const box=(x,t,v)=>{d.setFillColor(15,107,102);d.rect(x,y,57,31,'F');d.setTextColor(255,255,255);f(10.5);d.text(t,x+4,y+7);f(19,1);d.text(n2(v)+' m³',x+4,y+17);f(11);d.text(lit(v)+' litros',x+4,y+25)};
+ box(15,'Piscina grande',c.g.vol);box(76.5,'Piscina pequena',c.p.vol);box(138,'As duas somadas',c.g.vol+c.p.vol);y+=40;
+ f(11,1);if(miss.length){d.setTextColor(160,36,16);y=text('Relatório preliminar: '+miss.length+' de '+(need('g').length+need('p').length)+' medidas ainda são estimativas feitas pelas fotos ('+miss.join(', ')+'). O volume muda quando elas forem medidas.',15,y,180)}else{ink();y=text('Todas as medidas foram confirmadas no local.',15,y,180)}
+ y+=2;soft();f(10.5);{const g=margin('g'),p=margin('p'),L=x=>(Math.round(x*100)*10).toLocaleString('pt-BR');y=text(`Margem de erro: ± ${L(g)} litros na grande e ± ${L(p)} litros na pequena, contando até 2 cm de erro em cada medida feita no local.`,15,y,180)}
+ if(S.obs.trim()){y+=3;ink();f(11,1);d.text('Observações',15,y);f(11);y=text(S.obs.trim(),15,y+5.5,180)}
+ for(const[k,t]of[['g','Piscina grande'],['p','Piscina pequena']]){d.addPage();ink();f(18,1);d.text(t,15,19);f(12);d.text(`${n2(c[k].vol)} m³  |  ${lit(c[k].vol)} litros`,195,19,{align:'right'});
+  d.addImage(view.shot(k,'iso',1500,930),'JPEG',15,23,180,111.6);
+  d.addImage(view.shot(k,'top',900,640),'JPEG',15,136,88,62.6);d.addImage(view.shot(k,'side',900,640),'JPEG',107,136,88,62.6);
+  soft();f(9);d.text('Vista de cima',15,201.5);d.text(k==='g'?'Vista de lado, a partir do muro':'Vista de lado, a partir da piscina grande',107,201.5);y=209;
+  /* medidas em duas colunas */
+  const L=M[k].filter(m=>S.v[m[0]]!=null),h=Math.ceil(L.length/2);f(9.5);L.forEach((m,i)=>{const x=i<h?15:107,yy=y+(i%h)*5.8;ink();f(9.5,1);d.text(m[0],x,yy);f(9.5);d.text(cl(nm(m)),x+6,yy);d.text(n2(val(m[0]))+' m'+(isOk(m[0])?'':' *'),x+88,yy,{align:'right'});d.setDrawColor(201,220,215);d.line(x,yy+1.8,x+88,yy+1.8)});y+=h*5.8+4;
+  y=rows(y,[[15,'left'],[120,'right'],[158,'right'],[195,'right']],[['Trecho','Área (m²)','Profundidade (m)','Volume (m³)'],...c[k].z.map(r=>[r[0],n2(r[1]),n2(r[2]),n2(r[3])]),['Total',n2(c[k].area),n2(c[k].vol/c[k].area)+' (média)',n2(c[k].vol)]],1);
+  soft();f(8.5);if(left(k).length){d.text('* Estimativa pelas fotos, ainda não medida.',15,y);y+=4}if(W[k].length){d.setTextColor(160,36,16);y=text(W[k].join(' '),15,y,180)}}
+ const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);soft();f(8.5);d.text(`Página ${i} de ${n}`,195,291,{align:'right'})}
+ const p=x=>String(x).padStart(2,'0');return{blob:d.output('blob'),name:`Volume das piscinas ${now.getFullYear()}-${p(now.getMonth()+1)}-${p(now.getDate())}.pdf`}}
+let dl;const cu=window.claude&&window.claude.use;const dlP=cu?window.claude.use('downloads').then(x=>dl=x).catch(()=>null):Promise.resolve(null);
+async function give(name,blob,i,done){if(cu&&!dl)await Promise.race([dlP,new Promise(q=>setTimeout(q,5000))]);
+ try{if(dl){await dl.save({filename:name,data:blob});say(done+name,0,i)}else if(cu)say('Este aplicativo não liberou o download. Abra a página no navegador, em claude.ai, e tente por lá.',1,i);else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);say(done+name,0,i)}}catch(e){say('O download não foi concluído. Toque de novo para tentar outra vez.',1,i)}}
+/* ---------- arquivo de medidas ---------- */
+$('json').onclick=()=>{const d=new Date(),p=x=>String(x).padStart(2,'0'),o={tipo:'piscinas',versao:3,salvoEm:d.toISOString(),unidade:'m',medidas:Object.fromEntries(ALL.map(m=>[m[0],{nome:m[1],valor:S.v[m[0]],confirmada:!!S.ok[m[0]]}])),azulejo:S.tile,local:S.local,obs:S.obs};
+ return give(`medidas-piscinas-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}-${p(d.getHours())}h${p(d.getMinutes())}.json`,new Blob([JSON.stringify(o,null,1)],{type:'application/json'}),'say2','Arquivo gerado: ')};
+$('abrir').onclick=()=>$('arq').click();
+$('arq').onchange=async()=>{const f=$('arq').files[0];$('arq').value='';if(!f)return;let o;try{o=JSON.parse(await f.text())}catch(e){}
+ if(!o||o.tipo!=='piscinas'||!o.medidas)return say(o&&o.tipo==='reservatorios'?"Esse arquivo é da cisterna e das caixas. Abra na outra aba.":'Esse arquivo não é de medidas das piscinas. Nada foi alterado.',1,'say2');
+ aplica(o);say(`Medidas carregadas de ${f.name}: ${ORD.filter(isOk).length} de ${ORD.length} confirmadas.`,0,'say2')};
+function aplica(o){const N=fresh();let n=0;for(const m of ALL){const q=o.medidas[m[0]];if(q&&typeof q.valor==='number'&&q.valor>=0&&q.valor<30&&(q.valor>0||'EFHSRP'.includes(m[0]))){N.v[m[0]]=q.valor;if(q.confirmada===true){N.ok[m[0]]=1;if(m[0]!=='X')n++}}}
+ const num=x=>typeof x==='number'&&x>0&&x<30,cu=o.curva;if(!(o.versao>=3)){N.fm=cu&&cu.modo!=='corda'?'total':'corda';if(cu&&num(cu.contorno)){N.arc=cu.contorno;N.okA=cu.confirmada?1:0}if(o.antigas&&num(o.antigas.G)){N.v.G=o.antigas.G;N.ok.G=1}}if(num(o.azulejo))N.tile=o.azulejo;
+ N.local=String(o.local||'').slice(0,80);N.obs=String(o.obs||'').slice(0,400);N.tab=S.tab;const oq=o.medidas.Q;if(oq&&oq.confirmada&&num(oq.valor)){N.v.Q=oq.valor;N.ok.Q=1}S=norm(N);refresh();view&&view.fit()}
+$('pdf').onclick=async()=>{if(!view||!window.jspdf)return say('O 3D ou o gerador de PDF não carregou. Verifique a internet e recarregue a página.',1);say('Montando o relatório…');await new Promise(r=>setTimeout(r,30));let r;try{r=report()}catch(e){console.error(e);return say('Não consegui montar o PDF. Recarregue a página e tente de novo.',1)}
+ await give(r.name,r.blob,'say','Relatório gerado: ')};
+$('copy').onclick=async()=>{const c=calc(),t=['g','p'].map(k=>`${k==='g'?'Piscina grande':'Piscina pequena'}: ${n2(c[k].vol)} m³ (${lit(c[k].vol)} L)\n`+M[k].filter(m=>S.v[m[0]]!=null).map(m=>`${m[0]} ${nm(m)}: ${n2(val(m[0]))} m${isOk(m[0])?'':' (estimativa)'}`).join('\n')).join('\n\n');try{await navigator.clipboard.writeText(t);say('Medidas copiadas.')}catch(e){say('O navegador não deixou copiar.',1)}};
+let arm=0;$('reset').onclick=()=>{if(!arm){arm=1;$('reset').textContent='Apagar minhas medidas?';setTimeout(()=>{arm=0;$('reset').textContent='Voltar às estimativas'},4e3);return}arm=0;$('reset').textContent='Voltar às estimativas';const t=S.tab;S={...fresh(),tab:t,local:S.local,obs:S.obs,tile:S.tile};refresh();view&&view.fit();say('Estimativas restauradas.')};
+
+/* ---------- início ---------- */
+const start=d=>{load(d);try{if(!view&&window.THREE&&THREE.OrbitControls)view=make3D()}catch(e){console.error(e)}if(!view&&$('msg'))$('msg').textContent='O 3D não carregou neste aparelho. As medidas e o cálculo continuam funcionando.';setTab(S.tab);view&&view.size()};
+/* primeira visita neste aparelho: começa pelas medidas guardadas no repositório */
+let virgem=false;try{virgem=!localStorage.getItem(KEY)}catch(e){virgem=true}
+start();if(virgem)fetch('dados/piscinas.json').then(q=>q.ok?q.json():null).then(o=>{if(o&&o.tipo==='piscinas'&&o.medidas&&!ORD.some(isOk))aplica(o)}).catch(()=>{});
+}</script>
+</body></html>
