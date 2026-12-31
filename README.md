@@ -12,6 +12,7 @@ Site: https://brunoalmeida87.github.io/solar-da-barra/
 | `predio-3d.js` | Modelo do prédio, texturas e controles do 3D |
 | `predio-sol.js` | Posição do sol |
 | `predio-relevo.js` | Horizonte e relevo da serra |
+| `predio-praca.js` | Praça do Pomar |
 | `predio-vizinhos.js` | Vizinhos, praia, mar e casario |
 | `dados/piscinas.json` | Medidas das piscinas, carregadas na primeira visita de cada aparelho |
 
@@ -42,6 +43,10 @@ As horas de sol são contadas de 5 em 5 minutos, com céu limpo, e ignoram objet
 `predio-relevo.js` guarda o horizonte e a distância das encostas vistas do prédio, tirados de dados abertos de elevação (Terrain Tiles na AWS, com SRTM/NASA). O contorno da Pedra da Gávea foi refinado com duas fotos da rua, porque o dado aberto arredonda os paredões.
 
 `predio-vizinhos.js` desenha o quarteirão (`criaVizinhos`) com posição e coberturas baseadas na imagem de satélite, e a região até a praia e a serra (`criaRegiao`), com casario genérico. Alturas e fachadas são aproximadas.
+
+## Praça do Pomar
+
+`predio-praca.js` desenha a Praça Professor José Bernardino em coordenadas próprias (x leste, y norte, origem no chafariz). O traçado foi medido na imagem de satélite: meio-fio, gradil, trilha, alamedas, gramados, chafariz, os dois anéis de concreto e os dois galpões. Pavilhão, parquinho, academias e gradil seguem fotos do lugar, anteriores à reforma iniciada em agosto de 2026. A posição de cada árvore, banco e brinquedo é aproximada. `LP` e `CP` guardam os obstáculos do passeio.
 
 ## Passeio a pé
 
