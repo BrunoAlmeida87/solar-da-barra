@@ -10,6 +10,7 @@ Site: https://brunoalmeida87.github.io/solar-da-barra/
 | `reservatorios.html` | Aba Água, parte Cisterna e caixas d'água |
 | `predio.html` | Aba Prédio em 3D: página, andares e apartamentos |
 | `predio-3d.js` | Modelo do prédio, texturas e controles do 3D |
+| `predio-play.js` | Térreo: play, portaria, corredor, churrasqueira, fundos e rampa da garagem |
 | `predio-sol.js` | Posição do sol |
 | `predio-relevo.js` | Horizonte e relevo da serra |
 | `predio-praca.js` | Praça do Pomar |
@@ -30,7 +31,9 @@ O que é digitado no site fica só no navegador de quem digitou. Para levar as m
 
 Coordenadas em metros: `u` corre ao longo da Av. Gen. Guedes da Fontoura e `v` entra no terreno, com origem no canto da piscina grande do lado do gramado. A quina do prédio, as faixas da fachada, os pilares da frente, as varandas, o muro e a entrada foram calculados a partir das fotos da piscina e das vistas de rua de maio de 2025, com a piscina medida como régua. Telhado e caixas d'água vieram da imagem de satélite. Numeração e posição dos apartamentos: confirmadas.
 
-São suposição: pé-direito de 2,90 m, número de degraus da entrada (7), fachada dos fundos, pilares internos, portaria, garagem e lugar da cisterna.
+O térreo (`predio-play.js`) foi medido por fotogrametria em dois vídeos de 31/12/2026, com margem de 10 a 40 cm conforme o trecho. Móveis e objetos soltos ficaram de fora.
+
+São suposição: pé-direito de 2,90 m, miolo do térreo atrás da portaria, andares nas fachadas dos fundos e do lado da garagem, interior da garagem e lugar da cisterna.
 
 ## Sol
 
