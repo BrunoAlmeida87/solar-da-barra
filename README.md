@@ -11,6 +11,9 @@ Site: https://brunoalmeida87.github.io/solar-da-barra/
 | `predio.html` | Aba Prédio em 3D: página, andares e apartamentos |
 | `predio-3d.js` | Modelo do prédio, texturas e controles do 3D |
 | `predio-play.js` | Térreo: play, portaria, corredor, churrasqueira, fundos e rampa da garagem |
+| `predio-nucleo.js` | Por dentro: portaria, corredor, escada e halls dos andares |
+| `disjuntores.html` | Aba Disjuntor geral: o que cada disjuntor faz |
+| `disjuntores.js` | Dados do quadro, usados pela aba e pelo 3D |
 | `predio-sol.js` | Posição do sol |
 | `predio-relevo.js` | Horizonte e relevo da serra |
 | `predio-praca.js` | Praça do Pomar |
@@ -33,7 +36,9 @@ Coordenadas em metros: `u` corre ao longo da Av. Gen. Guedes da Fontoura e `v` e
 
 O térreo (`predio-play.js`) foi medido por fotogrametria em dois vídeos de 31/12/2026, com margem de 10 a 40 cm conforme o trecho. Móveis e objetos soltos ficaram de fora.
 
-São suposição: pé-direito de 2,90 m, miolo do térreo atrás da portaria, andares nas fachadas dos fundos e do lado da garagem, interior da garagem e lugar da cisterna.
+O núcleo (`predio-nucleo.js`) veio do vídeo de 01/01/2027: portaria e corredor por fotogrametria, hall do 1º andar contando as peças de mármore de 15 × 30 cm, escada contando os degraus (17 por andar). O quadro da portaria é um desenho próprio, não o original. O 2º andar repete o 1º.
+
+São suposição: pé-direito de 2,90 m, cômodos do térreo que ficaram fechados, chegada da escada à cobertura, andares nas fachadas dos fundos e do lado da garagem, interior da garagem e lugar da cisterna.
 
 ## Sol
 
@@ -53,7 +58,11 @@ As horas de sol são contadas de 5 em 5 minutos, com céu limpo, e ignoram objet
 
 ## Passeio a pé
 
-Os pisos ficam em `pisos()` e os obstáculos em `OB`, `CIR` e `LIN`, anotados enquanto o modelo é montado. Os portões abrem durante o passeio.
+Os pisos ficam em `pisos()` e os obstáculos em `OB`, `CIR` e `LIN`, anotados enquanto o modelo é montado. Os portões da rua abrem sozinhos durante o passeio. As portas de dentro ficam na lista `PT` (ângulo fechado, ângulo aberto e obstáculo) e abrem com um toque, pelo botão que aparece perto delas ou com a tecla F.
+
+## Disjuntores
+
+`disjuntores.js` traz o texto da lista colada na tampa do quadro (08/10/2021) e a corrente lida em cada peça no vídeo de 01/01/2027. Para corrigir um disjuntor, mude a linha dele: a aba e o 3D leem o mesmo arquivo. No modelo, desligar o 4 apaga a escada, o 11 apaga a portaria e os dois gerais apagam tudo. Links diretos: `predio.html#quadro`, `predio.html#dj-11` e `predio.html#ir-piscina`.
 
 ## Desenho
 
