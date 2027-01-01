@@ -32,7 +32,7 @@ O que é digitado no site fica só no navegador de quem digitou. Para levar as m
 
 ## Modelo do prédio
 
-Coordenadas em metros: `u` corre ao longo da Av. Gen. Guedes da Fontoura e `v` entra no terreno, com origem no canto da piscina grande do lado do gramado. A quina do prédio, as faixas da fachada, os pilares da frente, as varandas, o muro e a entrada foram calculados a partir das fotos da piscina e das vistas de rua de maio de 2025, com a piscina medida como régua. Telhado e caixas d'água vieram da imagem de satélite. Numeração e posição dos apartamentos: confirmadas.
+Coordenadas em metros: `u` corre ao longo da Av. Gen. Guedes da Fontoura e `v` entra no terreno, com origem no canto da piscina grande do lado do gramado. A quina do prédio, as faixas da fachada, os pilares da frente, as varandas, o muro e a entrada foram calculados a partir das fotos da piscina e das vistas de rua de maio de 2025, com a piscina medida como régua. Telhado e caixas d'água vieram da imagem de satélite. Numeração confirmada pelas portas do hall: final 1 nos fundos e final 2 na frente, do lado da Belisário; final 3 na frente e final 4 nos fundos, do outro lado.
 
 O térreo (`predio-play.js`) foi medido por fotogrametria em dois vídeos de 31/12/2026, com margem de 10 a 40 cm conforme o trecho. Móveis e objetos soltos ficaram de fora.
 
@@ -62,7 +62,7 @@ Os pisos ficam em `pisos()` e os obstáculos em `OB`, `CIR` e `LIN`, anotados en
 
 ## Disjuntores
 
-`disjuntores.js` traz o texto da lista colada na tampa do quadro (08/10/2021) e a corrente lida em cada peça no vídeo de 01/01/2027. Para corrigir um disjuntor, mude a linha dele: a aba e o 3D leem o mesmo arquivo. No modelo, desligar o 4 apaga a escada, o 11 apaga a portaria e os dois gerais apagam tudo. Links diretos: `predio.html#quadro`, `predio.html#dj-11` e `predio.html#ir-piscina`.
+`disjuntores.js` traz o texto da lista colada na tampa do quadro (08/10/2021) e a corrente lida em cada peça no vídeo de 01/01/2027. Para corrigir um disjuntor, mude a linha dele: a aba e o 3D leem o mesmo arquivo. No modelo, desligar o 4 apaga a escada e as lixeiras, o 11 apaga a portaria e os dois gerais apagam tudo. Links diretos: `predio.html#quadro`, `predio.html#dj-11` e `predio.html#ir-piscina`.
 
 ## Desenho
 
