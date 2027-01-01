@@ -62,10 +62,17 @@ Os pisos ficam em `pisos()` e os obstáculos em `OB`, `CIR` e `LIN`, anotados en
 
 ## Disjuntores
 
-`disjuntores.js` traz o texto da lista colada na tampa do quadro (08/10/2021) e a corrente lida em cada peça no vídeo de 01/01/2027. Para corrigir um disjuntor, mude a linha dele: a aba e o 3D leem o mesmo arquivo. No modelo, desligar o 4 apaga a escada e as lixeiras, o 11 apaga a portaria e os dois gerais apagam tudo. Links diretos: `predio.html#quadro`, `predio.html#dj-11` e `predio.html#ir-piscina`.
+`disjuntores.js` traz o texto da lista colada na tampa do quadro (08/10/2021) e a corrente lida em cada peça no vídeo de 01/01/2027. Para corrigir um disjuntor, mude a linha dele: a aba e o 3D leem o mesmo arquivo. A frente do quadro (`fotos/quadro-tex.jpg`) junta 22 quadros do vídeo retificados a 4000 px por metro, com as alavancas separadas numa tira embaixo para poderem se mexer. A parede (`armario-tex.jpg`) é um mosaico e a lista (`lista-tex.jpg`) é a folha de verdade. As três só são baixadas ao entrar no passeio ou abrir o armário. No modelo, desligar o 4 apaga a escada e as lixeiras, o 11 apaga a portaria e os dois gerais apagam tudo. Links diretos: `predio.html#quadro`, `predio.html#dj-11` e `predio.html#ir-piscina`.
 
 ## Desenho
 
 Todas as texturas são desenhadas no próprio código. O desenho só é refeito quando algo se mexe, e a resolução baixa sozinha durante o movimento em aparelhos lentos. `predio.html?q=baixa` força a qualidade mínima.
 
 As páginas não têm etapa de compilação: basta editar o HTML e enviar para a branch `main`.
+
+## Desempenho
+
+- Tudo por dentro do prédio usa um só programa de vídeo (`MI` em `predio-nucleo.js`); zona, brilho e luz própria são números. Antes, entrar na portaria compilava 52 programas de uma vez. O total caiu de 116 para 39, e os que faltam são adiantados aos poucos, com a página parada.
+- De dentro, só é desenhado o que dá para ver de lá. O espelho desenha só a portaria e o térreo.
+- A nitidez cai enquanto a imagem se mexe, se o aparelho não acompanha, e volta quando para.
+- O Modo leve (botão na página, guardado no navegador) liga sozinho quando o navegador está sem aceleração de vídeo.
